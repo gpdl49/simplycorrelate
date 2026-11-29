@@ -78,15 +78,15 @@ Verify that both tags resolve to the build's digest and that the cluster
 credentials can pull the new package before updating deployments or Flux
 policies that use `ghcr.io/vidurb/simplycorrelate`.
 
-Set `CENTERPOINT_ZOT_SIMPLYCORRELATE=true` only after the Centerpoint runner and
-Zot access have been verified. The `simplycorrelate-publish` runner group must
-allow only `gpdl49/simplycorrelate/.github/workflows/ci.yml@main` and provide a
-`homestacks-centerpoint` runner. Restrict the `zot-publish` and `ghcr-publish`
-environments to `main`. Set `ZOT_CENTERPOINT_CA` in `zot-publish`.
-The Zot job uses GitHub OIDC with audience `zot-centerpoint`. ORAS uses a
-credential helper to get a fresh JWT for each registry token exchange.
+Restrict the `zot-publish` and `ghcr-publish` environments to `main`. Set
+`ZOT_CENTERPOINT_CA` and `TS_ZOT_CLIENT_ID` in `zot-publish` before setting
+the repository variable `CENTERPOINT_ZOT_SIMPLYCORRELATE=true`. The GitHub-hosted
+publisher joins the tailnet as an ephemeral node via GitHub OIDC and checks
+Zot's TLS certificate and Bearer challenge before attempting a push. ORAS uses
+a separate OIDC audience, `zot-centerpoint`, and a credential helper that gets a
+fresh JWT for each registry token exchange.
 
-In dual-publish mode, the Centerpoint job publishes the exported OCI index to
+In dual-publish mode, the Zot job publishes the exported OCI index to
 Zot with an immutable UTC timestamp and short SHA tag. A GitHub-hosted job then
 copies that same index to both GHCR tags and checks their digests. The GHCR job
 also runs if the Zot job fails. Disable the variable to resume direct GHCR
