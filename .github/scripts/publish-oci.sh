@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -eo pipefail
 
-: "${IMAGE_DIGEST:?}" "${REGISTRY_USER:?}" "${REGISTRY_PASSWORD:?}" "${RUNNER_TEMP:?}" "${1:?Destination required}"
+: "${IMAGE_DIGEST:?}" "${RUNNER_TEMP:?}" "${1:?Destination required}"
 
 auth_dir=$(mktemp -d "$RUNNER_TEMP/publish-auth.XXXXXX")
 trap 'rm -rf "$auth_dir"' EXIT
@@ -18,8 +18,17 @@ if [[ -n "${REGISTRY_CA_PEM:-}" ]]; then
   destination_tls=(--to-ca-file "$ca")
 fi
 
-printf '%s' "$REGISTRY_PASSWORD" | oras login --registry-config "$auth_file" \
-  --username "$REGISTRY_USER" --password-stdin "${tls[@]}" "$registry"
+if [[ -n "${REGISTRY_OIDC_AUDIENCE:-}" ]]; then
+  here=$(cd "$(dirname "$0")" && pwd)
+  mkdir "$auth_dir/bin"
+  ln -s "$here/docker-credential-github-oidc" "$auth_dir/bin/docker-credential-github-oidc"
+  export PATH="$auth_dir/bin:$PATH" ZOT_OIDC_AUDIENCE="$REGISTRY_OIDC_AUDIENCE"
+  printf '{"credHelpers":{"%s":"github-oidc"}}\n' "$registry" > "$auth_file"
+else
+  : "${REGISTRY_USER:?}" "${REGISTRY_PASSWORD:?}"
+  printf '%s' "$REGISTRY_PASSWORD" | oras login --registry-config "$auth_file" \
+    --username "$REGISTRY_USER" --password-stdin "${tls[@]}" "$registry"
+fi
 unset REGISTRY_PASSWORD
 
 for destination in "$@"; do

@@ -82,8 +82,9 @@ Set `CENTERPOINT_ZOT_SIMPLYCORRELATE=true` only after the Centerpoint runner and
 Zot access have been verified. The `simplycorrelate-publish` runner group must
 allow only `gpdl49/simplycorrelate/.github/workflows/ci.yml@main` and provide a
 `homestacks-centerpoint` runner. Restrict the `zot-publish` and `ghcr-publish`
-environments to `main`. Set `ZOT_CENTERPOINT_CA` and
-`ZOT_SIMPLYCORRELATE_PASSWORD` in `zot-publish`.
+environments to `main`. Set `ZOT_CENTERPOINT_CA` in `zot-publish`.
+The Zot job uses GitHub OIDC with audience `zot-centerpoint`. ORAS uses a
+credential helper to get a fresh JWT for each registry token exchange.
 
 In dual-publish mode, the Centerpoint job publishes the exported OCI index to
 Zot with an immutable UTC timestamp and short SHA tag. A GitHub-hosted job then

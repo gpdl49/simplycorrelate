@@ -99,6 +99,9 @@ jobs:
       labels: homestacks-centerpoint
     timeout-minutes: 10
     environment: zot-publish
+    permissions:
+      contents: read
+      id-token: write
     container:
       image: quay.io/buildah/stable:v1.43.5@sha256:a6f96bfffc47f36462985573d85e87f782bf2d8b37e02cb3dd307713bfa6cc13
     steps:
@@ -118,8 +121,7 @@ jobs:
           IMAGE_DIGEST: ${{ needs.image.outputs.digest }}
           SHORT_SHA: ${{ needs.image.outputs.short-sha }}
           REGISTRY_CA_PEM: ${{ vars.ZOT_CENTERPOINT_CA }}
-          REGISTRY_USER: simplycorrelate-publisher
-          REGISTRY_PASSWORD: ${{ secrets.ZOT_SIMPLYCORRELATE_PASSWORD }}
+          REGISTRY_OIDC_AUDIENCE: zot-centerpoint
         run: |
           : "${REGISTRY_CA_PEM:?Set the Centerpoint Zot CA certificate}"
           tag="$(date -u +%Y%m%d%H%M%S)-$SHORT_SHA"
